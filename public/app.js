@@ -1,7 +1,7 @@
 import { configureCounts, showCount, countOpen } from './read-counts.js';
 const $ = (id) => document.getElementById(id);
 const store = { get(key, fallback = null) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } }, set(key, value) { try { localStorage.setItem(key, value); } catch {} } };
-let chapters = [], active, current = 1, observer;
+let chapters = [], active, current = 1, observer, restoreScrollFrame, routeVersion = 0;
 let mode = store.get('comic-mode', 'paged');
 if (!['paged', 'scroll'].includes(mode)) mode = 'paged';
 document.body.classList.toggle('dark', store.get('comic-theme') === 'dark');
@@ -38,6 +38,7 @@ function updatePosition() {
   store.set(progressKey(active), current);
 }
 function renderPages() {
+  cancelAnimationFrame(restoreScrollFrame);
   observer?.disconnect(); $('pages').replaceChildren();
   $('paged').setAttribute('aria-pressed', mode === 'paged'); $('scroll').setAttribute('aria-pressed', mode === 'scroll');
   const entries = mode === 'paged' ? [[current - 1, active.pages[current - 1]]] : [...active.pages.entries()];
@@ -50,11 +51,14 @@ function renderPages() {
   }
   if (mode === 'scroll') {
     observer = new IntersectionObserver((entries) => {
+      if (!active || $('reader').hidden) return;
       const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
       if (visible.length) { current = Number(visible[0].target.dataset.page); updatePosition(); }
     }, { rootMargin: '-15% 0px -45% 0px', threshold: 0 });
     document.querySelectorAll('.page-wrap').forEach(el => observer.observe(el));
-    requestAnimationFrame(() => $(`page-${current}`)?.scrollIntoView({ block: 'start' }));
+    restoreScrollFrame = requestAnimationFrame(() => {
+      if (active && !$('reader').hidden) $(`page-${current}`)?.scrollIntoView({ block: 'start' });
+    });
   }
   updatePosition();
 }
@@ -63,12 +67,25 @@ function navigate(page) {
   if (mode === 'scroll') { $(`page-${current}`).scrollIntoView({ behavior: 'smooth', block: 'start' }); updatePosition(); }
   else { renderPages(); $('reader-status').scrollIntoView({ block: 'start' }); }
 }
-function route() {
+async function route() {
+  const version = ++routeVersion;
   observer?.disconnect();
+  cancelAnimationFrame(restoreScrollFrame);
   let id; try { id = decodeURIComponent(location.hash.match(/^#read\/(.+)$/)?.[1] || ''); } catch { id = ''; }
-  active = chapters.find(c => c.id === id);
+  const target = chapters.find(c => c.id === id);
+  if (!target) {
+    await leaveFullscreen();
+    if (version !== routeVersion) return;
+  }
+  active = target;
   $('library').hidden = !!active; $('reader').hidden = !active;
-  if (!active) { renderLibrary(); if (location.hash !== '#chapters') window.scrollTo(0, 0); return; }
+  if (!active) {
+    $('pages').replaceChildren();
+    $('reader').scrollTop = 0;
+    renderLibrary();
+    if (location.hash !== '#chapters') window.scrollTo(0, 0);
+    return;
+  }
   current = savedPage(active); $('chapter-title').textContent = active.title; document.title = `${active.title} · Between Pages`;
   countOpen(active);
   $('page-select').replaceChildren(...active.pages.map((_, i) => { const o = make('option', String(i + 1)); o.value = i + 1; return o; }));
@@ -94,16 +111,27 @@ $('next').onclick = () => navigate(current + 1);
 $('page-select').onchange = (event) => navigate(Number(event.target.value));
 for (const value of ['paged', 'scroll']) $(value).onclick = () => { mode = value; store.set('comic-mode', mode); renderPages(); };
 $('theme').onclick = () => { document.body.classList.toggle('dark'); store.set('comic-theme', document.body.classList.contains('dark') ? 'dark' : 'light'); };
-$('fullscreen').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('reader').requestFullscreen(); } catch { $('reader-status').textContent = 'Full screen is not available in this browser.'; } };
-document.querySelector('.toolbar-back').addEventListener('click', async (event) => {
-  event.preventDefault();
+async function leaveFullscreen() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
-  } catch {
-    $('reader-status').textContent = 'Please exit full screen to return to all chapters.';
-    return;
-  }
-  location.hash = '';
+    else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+  } catch (error) { console.warn('Could not exit full screen:', error); }
+}
+$('fullscreen').onclick = async () => {
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) await leaveFullscreen();
+    // Keep the fullscreen container visible when changing between reader and collection.
+    else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    else document.documentElement.webkitRequestFullscreen();
+  } catch { $('reader-status').textContent = 'Full screen is not available in this browser.'; }
+};
+document.querySelector('.toolbar-back').addEventListener('click', async (event) => {
+  event.preventDefault();
+  observer?.disconnect();
+  cancelAnimationFrame(restoreScrollFrame);
+  await leaveFullscreen();
+  history.pushState(null, '', location.pathname + location.search);
+  await route();
 });
 document.addEventListener('keydown', event => {
   if (!active || /INPUT|SELECT|TEXTAREA|BUTTON/.test(event.target.tagName) || event.altKey || event.ctrlKey || event.metaKey) return;
