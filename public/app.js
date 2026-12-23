@@ -139,7 +139,7 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('hashchange', route);
 try {
-  const [libraryResponse, siteResponse] = await Promise.all([fetch('library.json'), fetch('site.json')]);
+  const [libraryResponse, siteResponse] = await Promise.all([fetch('library.json', { cache: 'no-store' }), fetch('site.json', { cache: 'no-store' })]);
   if (!libraryResponse.ok || !siteResponse.ok) throw new Error('Library manifest unavailable');
   chapters = await libraryResponse.json(); const site = await siteResponse.json();
   configureCounts(site.goatcounterCode);

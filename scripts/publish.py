@@ -63,10 +63,10 @@ def main():
         label = folders[-1] if len(folders) > 1 else source.stem
         if previous and previous.get('sourceHash') == digest and previous.get('width') == args.width:
             chapter = dict(previous, id=slug, title=title, groups=groups, label=label)
+            version = f'{digest[:16]}-{args.width}'
+            chapter['cover'] = chapter['cover'].split('?')[0] + f'?v={version}'
+            chapter['pages'] = [dict(page, src=page['src'].split('?')[0] + f'?v={version}') for page in chapter['pages']]
             published.append(chapter)
-            continue
-        if previous and previous.get('sourceHash') == digest and previous.get('width') == args.width and (not args.title or previous['title'] == args.title):
-            print(f'Sem alterações: {slug}')
             continue
         destination = ROOT / 'public' / 'chapters' / slug
         import pymupdf
@@ -92,6 +92,10 @@ def main():
                 shutil.rmtree(destination)
             shutil.copytree(stage, destination)
         chapter = {'id': slug, 'title': title, 'groups': groups, 'label': label, 'cover': f'chapters/{slug}/cover.jpg', 'pages': pages, 'sourceHash': digest, 'width': args.width}
+        version = f'{digest[:16]}-{args.width}'
+        chapter['cover'] += f'?v={version}'
+        for page in chapter['pages']:
+            page['src'] += f'?v={version}'
         published.append(chapter)
         if previous:
             chapters[chapters.index(previous)] = chapter
