@@ -95,6 +95,16 @@ $('page-select').onchange = (event) => navigate(Number(event.target.value));
 for (const value of ['paged', 'scroll']) $(value).onclick = () => { mode = value; store.set('comic-mode', mode); renderPages(); };
 $('theme').onclick = () => { document.body.classList.toggle('dark'); store.set('comic-theme', document.body.classList.contains('dark') ? 'dark' : 'light'); };
 $('fullscreen').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('reader').requestFullscreen(); } catch { $('reader-status').textContent = 'Full screen is not available in this browser.'; } };
+document.querySelector('.toolbar-back').addEventListener('click', async (event) => {
+  event.preventDefault();
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+  } catch {
+    $('reader-status').textContent = 'Please exit full screen to return to all chapters.';
+    return;
+  }
+  location.hash = '';
+});
 document.addEventListener('keydown', event => {
   if (!active || /INPUT|SELECT|TEXTAREA|BUTTON/.test(event.target.tagName) || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); navigate(current + (event.key === 'ArrowRight' ? 1 : -1)); }
