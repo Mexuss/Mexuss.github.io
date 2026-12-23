@@ -23,7 +23,7 @@ function renderLibrary() {
     }
     const card = make('a', '', 'card'); card.href = pageURL(chapter);
     const cover = make('div', '', 'cover'); const img = make('img'); img.src = chapter.cover; img.alt = `Cover of ${chapter.title}`; img.loading = 'lazy';
-    cover.append(img, make('span', `CHAPTER ${String(index + 1).padStart(2, '0')}`));
+    cover.append(img, make('span', chapter.label || chapter.title));
     const detail = make('p', `${chapter.pages.length} pages`); detail.append(make('span', savedPage(chapter) > 1 ? `Continue · p. ${savedPage(chapter)} ↗` : 'Começar a ler ↗'));
     card.append(cover, make('h3', chapter.title), detail); groups.get(key).append(card);
   }

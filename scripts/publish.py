@@ -59,9 +59,10 @@ def main():
         previous = next((c for c in chapters if c['id'] == slug), None)
         if previous is None:
             previous = next((c for c in chapters if c.get('sourceHash') == digest and c.get('width') == args.width), None)
-        title = args.title or (folders[-1] if len(folders) > 1 else source.stem.replace('_', ' '))
+        title = args.title or source.stem
+        label = folders[-1] if len(folders) > 1 else source.stem
         if previous and previous.get('sourceHash') == digest and previous.get('width') == args.width:
-            chapter = dict(previous, id=slug, title=title, groups=groups)
+            chapter = dict(previous, id=slug, title=title, groups=groups, label=label)
             published.append(chapter)
             continue
         if previous and previous.get('sourceHash') == digest and previous.get('width') == args.width and (not args.title or previous['title'] == args.title):
@@ -90,7 +91,7 @@ def main():
             if destination.exists():
                 shutil.rmtree(destination)
             shutil.copytree(stage, destination)
-        chapter = {'id': slug, 'title': title, 'groups': groups, 'cover': f'chapters/{slug}/cover.jpg', 'pages': pages, 'sourceHash': digest, 'width': args.width}
+        chapter = {'id': slug, 'title': title, 'groups': groups, 'label': label, 'cover': f'chapters/{slug}/cover.jpg', 'pages': pages, 'sourceHash': digest, 'width': args.width}
         published.append(chapter)
         if previous:
             chapters[chapters.index(previous)] = chapter

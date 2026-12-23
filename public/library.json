@@ -1,7 +1,7 @@
 [
   {
-    "id": "wish-upon-thunder--prologue--prologue",
-    "title": "PROLOGUE",
+    "id": "harry-potter-and-the-wish-upon-thunder--prologue--wish-upon-thunder",
+    "title": "Wish Upon Thunder",
     "cover": "chapters/prologue/cover.jpg",
     "pages": [
       {
@@ -248,7 +248,8 @@
     "sourceHash": "b261242b1e479fc5f80637f41cad08bc0b8e601994ff333106288f1d4dc45ee0",
     "width": 1600,
     "groups": [
-      "Wish Upon Thunder"
-    ]
+      "Harry Potter and the Wish Upon Thunder"
+    ],
+    "label": "PROLOGUE"
   }
 ]
