@@ -21,8 +21,8 @@
       <aside class="note"><span>✧</span><div><h2>At your own pace.</h2><p>One page at a time or a story without pauses. Choose how to read — your place is saved in this browser.</p></div></aside>
     </section>
     <section id="reader" hidden aria-label="Comic reader">
-      <div class="reader-heading"><a href="#">← All chapters</a><h1 id="chapter-title"></h1></div>
-      <div class="toolbar"><div class="mode-switch" role="group" aria-label="Reading mode"><button id="paged">▣ Pages</button><button id="scroll">☷ Scroll</button></div><label>Page <select id="page-select" aria-label="Go to page"></select><span id="total"></span></label><button id="theme" aria-label="Toggle theme">◐ Theme</button><button id="fullscreen">⛶ Full screen</button></div>
+      <div class="reader-heading"><h1 id="chapter-title"></h1></div>
+      <div class="toolbar" id="reader-toolbar"><div id="reader-controls"><a class="toolbar-back" href="#">&larr; All chapters</a><div class="mode-switch" role="group" aria-label="Reading mode"><button id="paged">▣ Pages</button><button id="scroll">☷ Scroll</button></div><label>Page <select id="page-select" aria-label="Go to page"></select><span id="total"></span></label><button id="theme" aria-label="Toggle theme">◐ Theme</button><button id="fullscreen">⛶ Full screen</button></div><button id="toolbar-toggle" aria-controls="reader-controls" aria-expanded="true" aria-label="Hide reading menu" title="Hide reading menu"><span>Hide menu</span></button></div>
       <p id="reader-status" role="status"></p><div id="pages"></div>
       <nav class="pagetion" aria-label="Page navigation"><button id="previous">← Previous</button><span id="position" aria-live="polite"></span><button id="next">Next →</button></nav>
       <div id="next-chapter"></div>

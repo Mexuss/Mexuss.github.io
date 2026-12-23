@@ -81,6 +81,15 @@ function route() {
   renderPages(); if (mode === 'paged') window.scrollTo(0, 0);
 }
 $('previous').onclick = () => navigate(current - 1);
+function setToolbarCollapsed(collapsed) {
+  $('reader-controls').hidden = collapsed;
+  $('reader-toolbar').classList.toggle('collapsed', collapsed);
+  $('toolbar-toggle').setAttribute('aria-expanded', String(!collapsed));
+  const label = collapsed ? 'Show reading menu' : 'Hide reading menu';
+  $('toolbar-toggle').setAttribute('aria-label', label);
+  $('toolbar-toggle').title = label;
+}
+$('toolbar-toggle').onclick = () => setToolbarCollapsed(!$('reader-controls').hidden);
 $('next').onclick = () => navigate(current + 1);
 $('page-select').onchange = (event) => navigate(Number(event.target.value));
 for (const value of ['paged', 'scroll']) $(value).onclick = () => { mode = value; store.set('comic-mode', mode); renderPages(); };
