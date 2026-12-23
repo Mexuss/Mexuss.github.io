@@ -1,0 +1,106 @@
+const $ = (id) => document.getElementById(id);
+const store = { get(key, fallback = null) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } }, set(key, value) { try { localStorage.setItem(key, value); } catch {} } };
+let chapters = [], active, current = 1, observer;
+let mode = store.get('comic-mode', 'paged');
+if (!['paged', 'scroll'].includes(mode)) mode = 'paged';
+document.body.classList.toggle('dark', store.get('comic-theme') === 'dark');
+const progressKey = (chapter) => `comic-progress-${chapter.id}`;
+function savedPage(chapter) { return Math.max(1, Math.min(chapter.pages.length, Number(store.get(progressKey(chapter), '1')) || 1)); }
+function pageURL(chapter) { return `#read/${encodeURIComponent(chapter.id)}`; }
+function make(tag, text, cls) { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; return el; }
+function renderLibrary() {
+  $('cards').replaceChildren();
+  $('count').textContent = `${String(chapters.length).padStart(2, '0')} CHAPTER${chapters.length === 1 ? '' : 'S'}`;
+  const groups = new Map();
+  for (const [index, chapter] of chapters.entries()) {
+    const path = chapter.groups || [];
+    const key = JSON.stringify(path);
+    if (!groups.has(key)) {
+      const section = make('section', '', 'chapter-group');
+      if (path.length) section.append(make('h3', path.join(' / '), 'group-title'));
+      const cards = make('div', '', 'cards'); section.append(cards);
+      $('cards').append(section); groups.set(key, cards);
+    }
+    const card = make('a', '', 'card'); card.href = pageURL(chapter);
+    const cover = make('div', '', 'cover'); const img = make('img'); img.src = chapter.cover; img.alt = `Cover of ${chapter.title}`; img.loading = 'lazy';
+    cover.append(img, make('span', `CHAPTER ${String(index + 1).padStart(2, '0')}`));
+    const detail = make('p', `${chapter.pages.length} pages`); detail.append(make('span', savedPage(chapter) > 1 ? `Continue · p. ${savedPage(chapter)} ↗` : 'Começar a ler ↗'));
+    card.append(cover, make('h3', chapter.title), detail); groups.get(key).append(card);
+  }
+  if (!chapters.length) $('cards').append(make('p', 'Your collection starts here. Publish your first PDF to open a new chapter.'));
+}
+function updatePosition() {
+  $('position').textContent = `${current} / ${active.pages.length}`; $('page-select').value = current;
+  $('previous').disabled = current === 1; $('next').disabled = current === active.pages.length;
+  store.set(progressKey(active), current);
+}
+function renderPages() {
+  observer?.disconnect(); $('pages').replaceChildren();
+  $('paged').setAttribute('aria-pressed', mode === 'paged'); $('scroll').setAttribute('aria-pressed', mode === 'scroll');
+  const entries = mode === 'paged' ? [[current - 1, active.pages[current - 1]]] : [...active.pages.entries()];
+  for (const [index, page] of entries) {
+    const wrap = make('div', '', 'page-wrap'); wrap.id = `page-${index + 1}`; wrap.dataset.page = index + 1;
+    const img = make('img', '', 'page'); img.alt = `${active.title} — page ${index + 1}`; img.width = page.width; img.height = page.height; img.src = page.src;
+    img.loading = Math.abs(index + 1 - current) <= 1 ? 'eager' : 'lazy'; img.decoding = 'async';
+    img.addEventListener('error', () => { const message = make('p', 'This page could not be loaded. ', 'page-error'); const retry = make('button', 'Try again'); retry.onclick = () => { message.remove(); img.src = page.src + '?retry=' + Date.now(); }; message.append(retry); wrap.append(message); }, { once: true });
+    wrap.append(img); $('pages').append(wrap);
+  }
+  if (mode === 'scroll') {
+    observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      if (visible.length) { current = Number(visible[0].target.dataset.page); updatePosition(); }
+    }, { rootMargin: '-15% 0px -45% 0px', threshold: 0 });
+    document.querySelectorAll('.page-wrap').forEach(el => observer.observe(el));
+    requestAnimationFrame(() => $(`page-${current}`)?.scrollIntoView({ block: 'start' }));
+  }
+  updatePosition();
+}
+function navigate(page) {
+  current = Math.max(1, Math.min(active.pages.length, page));
+  if (mode === 'scroll') { $(`page-${current}`).scrollIntoView({ behavior: 'smooth', block: 'start' }); updatePosition(); }
+  else { renderPages(); $('reader-status').scrollIntoView({ block: 'start' }); }
+}
+function route() {
+  observer?.disconnect();
+  let id; try { id = decodeURIComponent(location.hash.match(/^#read\/(.+)$/)?.[1] || ''); } catch { id = ''; }
+  active = chapters.find(c => c.id === id);
+  $('library').hidden = !!active; $('reader').hidden = !active;
+  if (!active) { renderLibrary(); if (location.hash !== '#chapters') window.scrollTo(0, 0); return; }
+  current = savedPage(active); $('chapter-title').textContent = active.title; document.title = `${active.title} · Between Pages`;
+  $('page-select').replaceChildren(...active.pages.map((_, i) => { const o = make('option', String(i + 1)); o.value = i + 1; return o; }));
+  $('total').textContent = ` of ${active.pages.length}`;
+  $('reader-status').textContent = 'Use ← and → to navigate. Your reading progress is saved automatically.';
+  $('next-chapter').replaceChildren();
+  const siblings = chapters.filter(c => (c.groups?.[0] || '') === (active.groups?.[0] || ''));
+  const next = siblings[siblings.indexOf(active) + 1];
+  if (next) { const link = make('a', `Next chapter: ${next.title} →`, 'primary'); link.href = pageURL(next); $('next-chapter').append(link); }
+  renderPages(); if (mode === 'paged') window.scrollTo(0, 0);
+}
+$('previous').onclick = () => navigate(current - 1);
+$('next').onclick = () => navigate(current + 1);
+$('page-select').onchange = (event) => navigate(Number(event.target.value));
+for (const value of ['paged', 'scroll']) $(value).onclick = () => { mode = value; store.set('comic-mode', mode); renderPages(); };
+$('theme').onclick = () => { document.body.classList.toggle('dark'); store.set('comic-theme', document.body.classList.contains('dark') ? 'dark' : 'light'); };
+$('fullscreen').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('reader').requestFullscreen(); } catch { $('reader-status').textContent = 'Full screen is not available in this browser.'; } };
+document.addEventListener('keydown', event => {
+  if (!active || /INPUT|SELECT|TEXTAREA|BUTTON/.test(event.target.tagName) || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); navigate(current + (event.key === 'ArrowRight' ? 1 : -1)); }
+});
+window.addEventListener('hashchange', route);
+try {
+  const [libraryResponse, siteResponse] = await Promise.all([fetch('library.json'), fetch('site.json')]);
+  if (!libraryResponse.ok || !siteResponse.ok) throw new Error('Library manifest unavailable');
+  chapters = await libraryResponse.json(); const site = await siteResponse.json();
+  document.querySelectorAll('[data-title]').forEach(el => el.textContent = site.title);
+  $('subtitle').textContent = site.subtitle; $('author').textContent = site.author;
+  for (const social of site.socials || []) {
+    let url;
+    try { url = new URL(social.url); } catch {}
+    const valid = url && ['https:', 'http:'].includes(url.protocol);
+    const link = make(valid ? 'a' : 'span', social.label + (valid ? ' ↗' : ''), 'social-link');
+    if (valid) { link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.setAttribute('aria-label', `${social.label} (opens in a new tab)`); }
+    else { link.classList.add('social-pending'); link.title = 'Coming soon'; }
+    $('social-links').append(link);
+  }
+  route();
+} catch (error) { $('cards').textContent = 'The collection could not be loaded. Reload the page and check that the complete site has been published.'; console.error(error); }

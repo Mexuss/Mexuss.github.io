@@ -1,0 +1,9 @@
+.deps/
+.vendor/
+.packages/
+.pip-tmp/
+.venv/
+__pycache__/
+exports/*.pdf
+exports/**/*.pdf
+*.tmp

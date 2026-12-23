@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d0d0d">
+  <meta name="description" content="Read the comic page by page or in a continuous scroll.">
+  <title>Wish Upon Thunder · Comic reader</title>
+  <link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead"><a href="#" class="brand">✳ <span data-title>Between Pages</span></a><a href="#" id="library-link">The collection <span>↗</span></a></header>
+  <section class="social-bar" aria-labelledby="social-title">
+    <div><h2 id="social-title">Follow the story</h2><p>New chapters, updates & behind the scenes.</p></div>
+    <nav id="social-links" aria-label="Social media"></nav>
+  </section>
+  <main id="main">
+    <section id="library">
+      <div class="hero"><p class="eyebrow">ILLUSTRATED STORIES · LEITURA GRATUITA</p><h1>Wish Upon Thunder,<br>a new <em>universe.</em></h1><p id="subtitle">A story to get lost in. A chapter to stay for.</p><a class="primary" href="#chapters">Explore the chapters <span>↓</span></a><div class="hero-mark" aria-hidden="true">✳</div></div>
+      <section id="chapters"><div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Find your next chapter.</h2></div><span id="count"></span></div><div id="cards" class="cards"></div></section>
+      <aside class="note"><span>✧</span><div><h2>At your own pace.</h2><p>One page at a time or a story without pauses. Choose how to read — your place is saved in this browser.</p></div></aside>
+    </section>
+    <section id="reader" hidden aria-label="Comic reader">
+      <div class="reader-heading"><a href="#">← All chapters</a><h1 id="chapter-title"></h1></div>
+      <div class="toolbar"><div class="mode-switch" role="group" aria-label="Reading mode"><button id="paged">▣ Pages</button><button id="scroll">☷ Scroll</button></div><label>Page <select id="page-select" aria-label="Go to page"></select><span id="total"></span></label><button id="theme" aria-label="Toggle theme">◐ Theme</button><button id="fullscreen">⛶ Full screen</button></div>
+      <p id="reader-status" role="status"></p><div id="pages"></div>
+      <nav class="pagetion" aria-label="Page navigation"><button id="previous">← Previous</button><span id="position" aria-live="polite"></span><button id="next">Next →</button></nav>
+      <div id="next-chapter"></div>
+    </section>
+  </main>
+  <footer><a href="#" class="brand">✳ <span data-title>Between Pages</span></a><p id="author">Independent comic</p><span>Made to be savored.</span></footer>
+  <noscript>Enable JavaScript to browse the collection and read the chapters.</noscript>
+</body>
+</html>
