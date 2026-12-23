@@ -67,3 +67,7 @@ O progresso fica somente no navegador do visitante, sem conta ou sincronização
 A importacao busca PDFs em todas as subpastas. Exemplo: `exports/Wish Upon Thunder/PROLOGUE/PROLOGUE.pdf` aparece na comic `Wish Upon Thunder`, com o capitulo `PROLOGUE`. A primeira pasta identifica a comic; a pasta interna identifica o capitulo. Cada PDF vira uma entrada. Use um PDF final por pasta de capitulo para evitar entradas duplicadas. A ordenacao e natural: 2 vem antes de 10. Use prefixos 01, 02 etc. para controlar a ordem.
 
 Execute `publicar.cmd` sem argumentos para sincronizar o catalogo com os PDFs atuais. Capitulos removidos de exports saem do catalogo; imagens antigas continuam no disco. A importacao com caminho explicito apenas adiciona/atualiza o arquivo indicado.
+
+## Chapter view counts
+
+Create a GoatCounter site at https://www.goatcounter.com/ and enable "Allow adding visitor counts on your website" in its settings. Set `goatcounterCode` in both `site.json` and `public/site.json` to your site code (the part before `.goatcounter.com`). No token is needed. The counter records chapter opens, not completed reads or globally unique people. Opening the collection or switching pages does not increment it. Local previews are excluded. Counts start after setup; historical reads cannot be recovered. Public counts may be cached for up to four hours. Blockers or service failures may prevent counting; unavailable values display an em dash, not a fabricated zero.

@@ -1,3 +1,4 @@
+import { configureCounts, showCount, countOpen } from './read-counts.js';
 const $ = (id) => document.getElementById(id);
 const store = { get(key, fallback = null) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } }, set(key, value) { try { localStorage.setItem(key, value); } catch {} } };
 let chapters = [], active, current = 1, observer;
@@ -25,7 +26,9 @@ function renderLibrary() {
     const cover = make('div', '', 'cover'); const img = make('img'); img.src = chapter.cover; img.alt = `Cover of ${chapter.title}`; img.loading = 'lazy';
     cover.append(img, make('span', chapter.label || chapter.title));
     const detail = make('p', `${chapter.pages.length} pages`); detail.append(make('span', savedPage(chapter) > 1 ? `Continue · p. ${savedPage(chapter)} ↗` : 'Começar a ler ↗'));
-    card.append(cover, make('h3', chapter.title), detail); groups.get(key).append(card);
+    const views = make('p', '', 'chapter-views');
+    showCount(views, chapter);
+    card.append(cover, make('h3', chapter.title), detail, views); groups.get(key).append(card);
   }
   if (!chapters.length) $('cards').append(make('p', 'Your collection starts here. Publish your first PDF to open a new chapter.'));
 }
@@ -67,6 +70,7 @@ function route() {
   $('library').hidden = !!active; $('reader').hidden = !active;
   if (!active) { renderLibrary(); if (location.hash !== '#chapters') window.scrollTo(0, 0); return; }
   current = savedPage(active); $('chapter-title').textContent = active.title; document.title = `${active.title} · Between Pages`;
+  countOpen(active);
   $('page-select').replaceChildren(...active.pages.map((_, i) => { const o = make('option', String(i + 1)); o.value = i + 1; return o; }));
   $('total').textContent = ` of ${active.pages.length}`;
   $('reader-status').textContent = 'Use ← and → to navigate. Your reading progress is saved automatically.';
@@ -91,6 +95,7 @@ try {
   const [libraryResponse, siteResponse] = await Promise.all([fetch('library.json'), fetch('site.json')]);
   if (!libraryResponse.ok || !siteResponse.ok) throw new Error('Library manifest unavailable');
   chapters = await libraryResponse.json(); const site = await siteResponse.json();
+  configureCounts(site.goatcounterCode);
   document.querySelectorAll('[data-title]').forEach(el => el.textContent = site.title);
   $('subtitle').textContent = site.subtitle; $('author').textContent = site.author;
   for (const social of site.socials || []) {

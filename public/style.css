@@ -16,3 +16,5 @@
 .social-bar{margin:0 6%;padding:22px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px}.social-bar h2{margin:0;color:var(--accent);font-size:15px;font-weight:600}.social-bar p{margin:4px 0 0;font-size:12px;color:var(--muted)}#social-links{display:flex;flex-wrap:wrap;gap:10px}.social-link{display:inline-block;border:1px solid var(--accent);border-radius:4px;padding:8px 14px;font-size:12px;color:var(--accent)}a.social-link:hover{background:var(--accent);color:#0d0d0d}.social-pending{color:var(--muted);border-color:var(--line)}@media(max-width:650px){.social-bar{align-items:flex-start;flex-direction:column;gap:14px}.social-link{padding:7px 12px}}
 
 #cards{display:block}.chapter-group{margin-bottom:40px}.group-title{font:500 28px "Playfair Display",Georgia,serif;color:var(--accent);padding-bottom:16px;border-bottom:1px solid var(--line);margin:0 0 24px}
+
+.card .chapter-views{color:var(--accent);border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:12px}
