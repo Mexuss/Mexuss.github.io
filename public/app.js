@@ -33,7 +33,8 @@ function renderLibrary() {
   if (!chapters.length) $('cards').append(make('p', 'Your collection starts here. Publish your first PDF to open a new chapter.'));
 }
 function updatePosition() {
-  $('position').textContent = `${current} / ${active.pages.length}`; $('page-select').value = current;
+  const pageNumber = current === 1 ? '--' : String(current - 1);
+  $('position').textContent = `${pageNumber} / ${active.pages.length - 1}`; $('page-select').value = current;
   $('previous').disabled = current === 1; $('next').disabled = current === active.pages.length;
   store.set(progressKey(active), current);
 }
@@ -88,8 +89,8 @@ async function route() {
   }
   current = savedPage(active); $('chapter-title').textContent = active.title; document.title = `${active.title} · Between Pages`;
   countOpen(active);
-  $('page-select').replaceChildren(...active.pages.map((_, i) => { const o = make('option', String(i + 1)); o.value = i + 1; return o; }));
-  $('total').textContent = ` of ${active.pages.length}`;
+  $('page-select').replaceChildren(...active.pages.map((_, i) => { const o = make('option', i === 0 ? '--' : String(i)); o.value = i + 1; return o; }));
+  $('total').textContent = ` of ${active.pages.length - 1}`;
   $('reader-status').textContent = 'Use ← and → to navigate. Your reading progress is saved automatically.';
   $('next-chapter').replaceChildren();
   const siblings = chapters.filter(c => (c.groups?.[0] || '') === (active.groups?.[0] || ''));
