@@ -25,7 +25,7 @@ function renderLibrary() {
     const card = make('a', '', 'card'); card.href = pageURL(chapter);
     const cover = make('div', '', 'cover'); const img = make('img'); img.src = chapter.cover; img.alt = `Cover of ${chapter.title}`; img.loading = 'lazy';
     cover.append(img, make('span', chapter.label || chapter.title));
-    const detail = make('p', `${chapter.pages.length} pages`); detail.append(make('span', savedPage(chapter) > 1 ? `Continue · p. ${savedPage(chapter)} ↗` : 'Começar a ler ↗'));
+    const detail = make('p', `${chapter.pages.length} pages`); detail.append(make('span', savedPage(chapter) > 1 ? `Continue · p. ${savedPage(chapter)} ↗` : 'Start reading ↗'));
     const views = make('p', '', 'chapter-views');
     showCount(views, chapter);
     card.append(cover, make('h3', chapter.title), detail, views); groups.get(key).append(card);
