@@ -94,6 +94,19 @@ for relative in ("library.json", "site.json"):
                     )
     elif not isinstance(data, dict):
         errors.append("site.json deve conter um objeto JSON")
+    elif relative == "site.json":
+        catalog_url = data.get("catalogUrl")
+        if not isinstance(catalog_url, str) or not catalog_url:
+            errors.append("site.json deve conter catalogUrl")
+        else:
+            parsed_catalog_url = urlsplit(catalog_url)
+            if (
+                parsed_catalog_url.scheme != "https"
+                or not parsed_catalog_url.netloc
+                or parsed_catalog_url.username
+                or parsed_catalog_url.password
+            ):
+                errors.append("site.json catalogUrl deve ser uma URL HTTPS pública")
 
 if errors:
     print("\n".join(f"::error::{error}" for error in errors))

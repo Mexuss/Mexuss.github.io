@@ -1,7 +1,8 @@
 import { configureCounts, showCount, countOpen } from './read-counts.js';
 const $ = (id) => document.getElementById(id);
 const store = { get(key, fallback = null) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } }, set(key, value) { try { localStorage.setItem(key, value); } catch {} } };
-let chapters = [], active, current = 1, observer, restoreScrollFrame, routeVersion = 0;
+const CATALOG_REFRESH_INTERVAL = 60_000;
+let chapters = [], bundledChapters = [], catalogUrl, catalogRefreshing = false, active, current = 1, observer, restoreScrollFrame, routeVersion = 0;
 let mode = store.get('comic-mode', 'paged');
 if (!['paged', 'scroll'].includes(mode)) mode = 'paged';
 let themePreference = store.get('comic-theme');
@@ -51,6 +52,68 @@ function renderLibrary() {
     card.append(cover, make('h3', chapter.title), detail, views); groups.get(key).append(card);
   }
   if (!chapters.length) $('cards').append(make('p', 'Your collection starts here. Publish your first PDF to open a new chapter.'));
+}
+function validateCatalog(catalog) {
+  if (!Array.isArray(catalog) || !catalog.length) throw new Error('The R2 catalog must contain at least one chapter.');
+  const catalogLocation = new URL(catalogUrl);
+  const chapterAssetsPath = new URL('chapters/', catalogLocation).pathname;
+  const ids = new Set();
+  for (const [index, chapter] of catalog.entries()) {
+    if (!chapter || typeof chapter !== 'object' || Array.isArray(chapter)
+      || typeof chapter.id !== 'string' || !chapter.id
+      || typeof chapter.title !== 'string' || !chapter.title
+      || typeof chapter.cover !== 'string'
+      || !Array.isArray(chapter.pages) || !chapter.pages.length) {
+      throw new Error(`The R2 catalog contains an invalid chapter at position ${index + 1}.`);
+    }
+    if (ids.has(chapter.id)) throw new Error(`The R2 catalog contains duplicate chapter ID "${chapter.id}".`);
+    ids.add(chapter.id);
+    if (chapter.groups !== undefined && (!Array.isArray(chapter.groups) || chapter.groups.some(group => typeof group !== 'string'))) {
+      throw new Error(`Chapter "${chapter.id}" has invalid groups.`);
+    }
+    const validateImageUrl = (value) => {
+      if (typeof value !== 'string') return false;
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && url.origin === catalogLocation.origin
+          && url.pathname.startsWith(chapterAssetsPath);
+      } catch {
+        return false;
+      }
+    };
+    if (!validateImageUrl(chapter.cover)) throw new Error(`Chapter "${chapter.id}" has an invalid cover URL.`);
+    for (const [pageIndex, page] of chapter.pages.entries()) {
+      if (!page || typeof page !== 'object' || !validateImageUrl(page.src)
+        || !Number.isFinite(page.width) || page.width <= 0
+        || !Number.isFinite(page.height) || page.height <= 0) {
+        throw new Error(`Chapter "${chapter.id}" has an invalid page at position ${pageIndex + 1}.`);
+      }
+    }
+  }
+  return catalog;
+}
+async function refreshR2Catalog() {
+  if (catalogRefreshing) return;
+  catalogRefreshing = true;
+  try {
+    const response = await fetch(catalogUrl, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`Catalog request failed with HTTP ${response.status}.`);
+    const remoteChapters = validateCatalog(await response.json());
+    const merged = new Map(bundledChapters.map(chapter => [chapter.id, chapter]));
+    for (const chapter of remoteChapters) merged.set(chapter.id, chapter);
+    const updatedChapters = [...merged.values()];
+    const changed = JSON.stringify(updatedChapters) !== JSON.stringify(chapters);
+    chapters = updatedChapters;
+    $('catalog-status').hidden = true;
+    $('catalog-status').textContent = '';
+    if (changed && !active) renderLibrary();
+  } catch (error) {
+    $('catalog-status').textContent = 'Live updates are unavailable. Showing the last published collection.';
+    $('catalog-status').hidden = false;
+    console.warn('Could not refresh the R2 comic catalog:', error);
+  } finally {
+    catalogRefreshing = false;
+  }
 }
 function updatePosition() {
   const pageNumber = current === 1 ? '--' : String(current - 1);
@@ -185,7 +248,14 @@ window.addEventListener('hashchange', route);
 try {
   const [libraryResponse, siteResponse] = await Promise.all([fetch('library.json', { cache: 'no-store' }), fetch('site.json', { cache: 'no-store' })]);
   if (!libraryResponse.ok || !siteResponse.ok) throw new Error('Library manifest unavailable');
-  chapters = await libraryResponse.json(); const site = await siteResponse.json();
+  bundledChapters = await libraryResponse.json();
+  chapters = bundledChapters;
+  const site = await siteResponse.json();
+  const catalogLocation = new URL(site.catalogUrl);
+  if (catalogLocation.protocol !== 'https:' || catalogLocation.username || catalogLocation.password) {
+    throw new Error('site.json catalogUrl must be a public HTTPS URL.');
+  }
+  catalogUrl = catalogLocation.href;
   configureCounts(site.goatcounterCode);
   document.querySelectorAll('[data-title]').forEach(el => el.textContent = site.title);
   $('subtitle').textContent = site.subtitle; $('author').textContent = site.author;
@@ -199,4 +269,11 @@ try {
     $('social-links').append(link);
   }
   route();
+  await refreshR2Catalog();
+  window.setInterval(() => {
+    if (!document.hidden) void refreshR2Catalog();
+  }, CATALOG_REFRESH_INTERVAL);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) void refreshR2Catalog();
+  });
 } catch (error) { $('cards').textContent = 'The collection could not be loaded. Reload the page and check that the complete site has been published.'; console.error(error); }

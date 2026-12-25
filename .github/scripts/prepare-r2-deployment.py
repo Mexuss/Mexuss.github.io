@@ -84,6 +84,15 @@ shutil.copytree(public_dir, pages_dir)
     json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
     encoding="utf-8",
 )
+site_path = pages_dir / "site.json"
+site = json.loads(site_path.read_text(encoding="utf-8"))
+if not isinstance(site, dict):
+    raise SystemExit("public/site.json must contain a JSON object.")
+site["catalogUrl"] = f"{public_base_url}/library.json"
+site_path.write_text(
+    json.dumps(site, ensure_ascii=False, indent=2) + "\n",
+    encoding="utf-8",
+)
 
 chapter_media = pages_dir / "chapters"
 if chapter_media.exists():
