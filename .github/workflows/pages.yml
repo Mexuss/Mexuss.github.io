@@ -5,6 +5,8 @@ on:
       - main
     paths:
       - public/**
+      - .github/scripts/prepare-r2-deployment.py
+      - .github/workflows/pages.yml
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,13 +27,47 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate site before deployment
         run: python3 .github/scripts/validate-site.py public
+      - name: Prepare R2 media and Pages artifact
+        env:
+          R2_PUBLIC_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
+        run: |
+          python3 .github/scripts/prepare-r2-deployment.py \
+            public \
+            "$RUNNER_TEMP/r2-upload" \
+            "$RUNNER_TEMP/pages-site" \
+            "$R2_PUBLIC_BASE_URL"
+      - name: Validate staged Pages artifact
+        run: python3 .github/scripts/validate-site.py "$RUNNER_TEMP/pages-site"
+      - name: Upload chapter images to R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME }}
+          R2_S3_ENDPOINT: ${{ vars.R2_S3_ENDPOINT }}
+        run: |
+          set -euo pipefail
+          for name in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_BUCKET_NAME R2_S3_ENDPOINT; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Missing required GitHub Actions secret or variable: $name"
+              exit 1
+            fi
+          done
+
+          aws s3 sync \
+            "$RUNNER_TEMP/r2-upload/chapters" \
+            "s3://$R2_BUCKET_NAME/chapters" \
+            --endpoint-url "$R2_S3_ENDPOINT" \
+            --region auto \
+            --cache-control "public, max-age=31536000, immutable" \
+            --only-show-errors
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v4
         with:
           name: github-pages
-          path: public
+          path: ${{ runner.temp }}/pages-site
           retention-days: 7
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4

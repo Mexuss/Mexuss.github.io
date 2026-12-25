@@ -62,7 +62,15 @@ git commit -m "Atualiza o site"
 git push -u origin HEAD
 ```
 
-Os PDFs originais permanecem fora do Git. Inclua na PR os arquivos gerados e atualizados em `public/`. O workflow verifica os arquivos essenciais, os JSONs e as imagens referenciadas pelo catálogo; se tudo estiver válido, abre uma PR para `main` (ou atualiza uma PR existente). Depois que a PR for aprovada e mesclada, o workflow publica automaticamente as alterações de `public/` no GitHub Pages. A conversão do PDF continua sendo local porque os PDFs não são armazenados no repositório. Para permitir que a Action crie PRs, habilite **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**. O site funciona em subpastas de GitHub Pages.
+Os PDFs originais permanecem fora do Git. Inclua na PR os arquivos gerados e atualizados em `public/`. O workflow verifica os arquivos essenciais, os JSONs e as imagens referenciadas pelo catálogo; se tudo estiver válido, abre uma PR para `main` (ou atualiza uma PR existente). Depois que a PR for aprovada e mesclada, o workflow envia as imagens referenciadas em `public/chapters/` para o R2, troca os caminhos do catálogo por URLs públicas do bucket e publica no GitHub Pages um artefato sem as imagens dos capítulos. A conversão do PDF continua sendo local porque os PDFs não são armazenados no repositório. As imagens ainda fazem parte do histórico do Git; a remoção vale somente para o artefato publicado pelo Pages.
+
+Para habilitar o upload, em **Settings → Secrets and variables → Actions**, crie estas variáveis:
+
+- `R2_BUCKET_NAME`: nome do bucket.
+- `R2_S3_ENDPOINT`: `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`.
+- `R2_PUBLIC_BASE_URL`: `https://pub-ac7ac936e8494027a81a2f48ed0235eb.r2.dev`.
+
+Crie também os secrets `R2_ACCESS_KEY_ID` e `R2_SECRET_ACCESS_KEY` com as credenciais de um token S3 do R2 limitado ao bucket e com acesso **Object Read & Write**. Não use essas credenciais no código do site. Configure as variáveis e secrets antes de mesclar uma PR que altere `public/`; sem eles, o workflow falha e não publica um artefato com imagens quebradas. Para permitir que a Action crie PRs, habilite **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**. O site funciona em subpastas de GitHub Pages.
 
 ## Personalizar
 
