@@ -176,7 +176,7 @@ async function route() {
     if (location.hash !== '#chapters') window.scrollTo(0, 0);
     return;
   }
-  current = savedPage(active); $('chapter-title').textContent = active.title; document.title = `${active.title} · Between Pages`;
+  current = savedPage(active); $('chapter-title').textContent = active.title; document.title = `${active.title} · Comic Reader`;
   $('chapter-select').replaceChildren(...chapters.map(chapter => {
     const label = chapter.label ? `${chapter.label} — ${chapter.title}` : chapter.title;
     const option = make('option', label);
