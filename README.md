@@ -68,9 +68,9 @@ Para habilitar o upload, em **Settings → Secrets and variables → Actions**, 
 
 - `R2_BUCKET_NAME`: nome do bucket.
 - `R2_S3_ENDPOINT`: `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`.
-- `R2_PUBLIC_BASE_URL`: `https://pub-ac7ac936e8494027a81a2f48ed0235eb.r2.dev`.
+- `R2_PUBLIC_BASE_URL` (opcional): URL pública do bucket. Se não for definida, o workflow usa `https://pub-ac7ac936e8494027a81a2f48ed0235eb.r2.dev`.
 
-Crie também os secrets `R2_ACCESS_KEY_ID` e `R2_SECRET_ACCESS_KEY` com as credenciais de um token S3 do R2 limitado ao bucket e com acesso **Object Read & Write**. Não use essas credenciais no código do site. Configure as variáveis e secrets antes de mesclar uma PR que altere `public/`; sem eles, o workflow falha e não publica um artefato com imagens quebradas. Para permitir que a Action crie PRs, habilite **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**. O site funciona em subpastas de GitHub Pages.
+Crie também os secrets `R2_ACCESS_KEY_ID` e `R2_SECRET_ACCESS_KEY` com as credenciais de um token S3 do R2 limitado ao bucket e com acesso **Object Read & Write**. Não use essas credenciais no código do site. Configure `R2_BUCKET_NAME`, `R2_S3_ENDPOINT` e os secrets antes de mesclar uma PR que altere `public/`; sem eles, o workflow falha e não publica um artefato com imagens quebradas. Para permitir que a Action crie PRs, habilite **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**. O site funciona em subpastas de GitHub Pages.
 
 ## Personalizar
 
