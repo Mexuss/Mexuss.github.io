@@ -48,20 +48,21 @@ git push -u origin main
 ```
 
 3. Em **Settings → Pages → Build and deployment → Source**, escolha **GitHub Actions**.
-4. Na aba **Actions**, execute **Publicar leitor**, ou faça um novo push. A execução fornece o endereço público.
+4. Na aba **Actions**, execute **Deploy GitHub Pages**, ou faça um push com alterações em `public/`. A execução fornece o endereço público.
 
-Para atualizar: crie uma branch a partir de `main`, converta o novo PDF, revise localmente e envie as alterações para essa branch:
+Para atualizar: crie uma branch a partir de `main`, coloque o PDF final em `exports/`, gere as páginas e revise localmente:
 
 ```powershell
 git switch main
 git pull --ff-only origin main
 git switch -c atualiza-site
+python scripts/publish.py
 git add .
 git commit -m "Atualiza o site"
 git push -u origin HEAD
 ```
 
-O workflow verifica os arquivos essenciais, os JSONs e as imagens referenciadas pelo catálogo. Se tudo estiver válido, abre uma PR para `main` (ou atualiza a branch de uma PR já aberta). Depois do merge, o workflow publica a pasta `public/` no GitHub Pages sem exigir Python no servidor. Para permitir que a Action crie PRs, habilite **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**. O site funciona em subpastas de GitHub Pages.
+Os PDFs originais permanecem fora do Git. Inclua na PR os arquivos gerados e atualizados em `public/`. O workflow verifica os arquivos essenciais, os JSONs e as imagens referenciadas pelo catálogo; se tudo estiver válido, abre uma PR para `main` (ou atualiza uma PR existente). Depois que a PR for aprovada e mesclada, o workflow publica automaticamente as alterações de `public/` no GitHub Pages. A conversão do PDF continua sendo local porque os PDFs não são armazenados no repositório. Para permitir que a Action crie PRs, habilite **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**. O site funciona em subpastas de GitHub Pages.
 
 ## Personalizar
 
