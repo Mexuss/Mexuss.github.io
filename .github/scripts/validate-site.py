@@ -20,6 +20,12 @@ def check_asset(value: str, source: str) -> None:
         return
 
     relative_path = Path(unquote(url.path).lstrip("/"))
+    if "\\" in url.path or any(part in {".", ".."} for part in relative_path.parts):
+        errors.append(f"{source} contém um caminho de imagem inválido: {value}")
+        return
+    if relative_path.parts and relative_path.parts[0] == "chapters":
+        return
+
     asset = (site_root / relative_path).resolve()
     if not asset.is_relative_to(site_root) or not asset.is_file():
         errors.append(f"{source} referencia arquivo local ausente: {value}")
@@ -112,4 +118,4 @@ if errors:
     print("\n".join(f"::error::{error}" for error in errors))
     sys.exit(1)
 
-print("Site validado: arquivos essenciais, HTML, JSON e imagens do catálogo estão presentes.")
+print("Site validado: arquivos essenciais, HTML e JSON; imagens de capítulos serão verificadas no R2.")

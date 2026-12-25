@@ -77,8 +77,7 @@ As credenciais de escrita do R2 não são necessárias no repositório do site; 
 - `public/site.json`: `catalogUrl` aponta para o `library.json` público do R2. O leitor consulta esse catálogo ao abrir e novamente a cada minuto; no CORS do bucket R2, permita `GET` e `HEAD` da origem `https://mexuss.github.io`. Se o catálogo remoto estiver indisponível, o site mantém o último catálogo disponível e mostra um aviso.
 - `public/index.html`: apresentação e textos da página inicial.
 - `public/style.css`: cores, tipografia e layout. As fontes do Google são opcionais; há fontes locais de fallback.
-- `public/library.json`: ordem e títulos dos capítulos. O importador preserva a ordem; `--title` substitui o título na atualização.
-- Para remover um capítulo, remova seu objeto do catálogo e sua pasta em `public/chapters/`.
+- `public/library.json`: catálogo local de fallback. O catálogo ativo de novos capítulos é publicado no R2 pelo repositório privado `comic-storage`.
 
 O progresso fica somente no navegador do visitante, sem conta ou sincronização. As imagens não são protegidas contra download. O tamanho final depende da quantidade de capítulos e deve respeitar os limites de hospedagem do GitHub Pages; não envie os PDFs grandes ao Git.
 
