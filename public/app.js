@@ -23,13 +23,22 @@ function make(tag, text, cls) { const el = document.createElement(tag); if (text
 function renderLibrary() {
   $('cards').replaceChildren();
   $('count').textContent = `${String(chapters.length).padStart(2, '0')} CHAPTER${chapters.length === 1 ? '' : 'S'}`;
+  let countAddedToStory = false;
   const groups = new Map();
   for (const [index, chapter] of chapters.entries()) {
     const path = chapter.groups || [];
     const key = JSON.stringify(path);
     if (!groups.has(key)) {
       const section = make('section', '', 'chapter-group');
-      if (path.length) section.append(make('h3', path.join(' / '), 'group-title'));
+      if (path.length) {
+        const heading = make('div', '', 'group-heading');
+        heading.append(make('h3', path.join(' / '), 'group-title'));
+        if (!countAddedToStory) {
+          heading.append(make('span', $('count').textContent, 'group-count'));
+          countAddedToStory = true;
+        }
+        section.append(heading);
+      }
       const cards = make('div', '', 'cards'); section.append(cards);
       $('cards').append(section); groups.set(key, cards);
     }

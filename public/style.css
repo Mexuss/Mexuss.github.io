@@ -34,6 +34,9 @@
 .social-bar{margin:0 6%;padding:22px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px}.social-bar h2{margin:0;color:var(--accent);font-size:15px;font-weight:600}.social-bar p{margin:4px 0 0;font-size:12px;color:var(--muted)}#social-links{display:flex;flex-wrap:wrap;gap:10px}.social-link{display:inline-block;border:1px solid var(--accent);border-radius:4px;padding:8px 14px;font-size:12px;color:var(--accent)}a.social-link:hover{background:var(--accent);color:var(--accent-ink)}.social-pending{color:var(--muted);border-color:var(--line)}@media(max-width:650px){.social-bar{align-items:flex-start;flex-direction:column;gap:14px}.social-link{padding:7px 12px}}
 
 #cards{display:block}.chapter-group{margin-bottom:40px}.group-title{font:500 28px "Playfair Display",Georgia,serif;color:var(--accent);padding-bottom:16px;border-bottom:1px solid var(--line);margin:0 0 24px}
+.group-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.group-count{flex:0 0 auto;margin-bottom:24px;color:var(--muted);font-size:11px;letter-spacing:1px}
+#chapters:has(.group-heading)>.section-heading>#count{display:none}
 
 .card .chapter-views{color:var(--accent);border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:12px}
 
@@ -49,6 +52,11 @@ body.light{--paper:#F7F3E8;--ink:#243329;--muted:#607266;--line:#D5E3D8;--accent
 .theme-toggle:hover{border-color:var(--accent)}
 body:has(#reader:not([hidden])) .masthead .theme-toggle{display:none}
 .page-wrap.page-navigation-enabled .page{cursor:pointer}
-.social-intro{display:flex;align-items:center;gap:16px;min-width:0}
-.social-intro img{display:block;width:100px;height:100px;flex:0 0 auto;object-fit:contain}
-@media(max-width:650px){.social-intro{gap:12px}.social-intro img{width:72px;height:72px}}
+.social-bar{display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:center;gap:12px;width:min(88%,720px);margin:0 auto 52px;padding:22px 20px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.social-image{grid-column:2;grid-row:1;display:block;width:180px;height:180px;object-fit:contain;transform:scaleX(-1)}
+.social-content{grid-column:1;grid-row:1;min-width:0}
+.social-intro{text-align:center}
+.social-bar h2{margin:0;color:var(--accent);font-size:15px;font-weight:600}
+.social-bar p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+#social-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;width:100%;margin-top:16px}
+@media(max-width:650px){.social-bar{grid-template-columns:1fr;width:calc(100% - 24px);gap:10px;padding:18px 14px}.social-image{width:120px;height:120px;justify-self:center}.social-content{width:100%}}
