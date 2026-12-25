@@ -75,6 +75,7 @@ Crie também os secrets `R2_ACCESS_KEY_ID` e `R2_SECRET_ACCESS_KEY` com as crede
 ## Personalizar
 
 - `site.json`: nome, subtítulo e autoria. Execute a conversão para copiar a configuração para `public/site.json`.
+- `public/site.json`: `catalogUrl` aponta para o `library.json` público do R2. O leitor consulta esse catálogo ao abrir e novamente a cada minuto; no CORS do bucket R2, permita `GET` e `HEAD` da origem `https://mexuss.github.io`. Se o catálogo remoto estiver indisponível, o site mantém o último catálogo disponível e mostra um aviso.
 - `public/index.html`: apresentação e textos da página inicial.
 - `public/style.css`: cores, tipografia e layout. As fontes do Google são opcionais; há fontes locais de fallback.
 - `public/library.json`: ordem e títulos dos capítulos. O importador preserva a ordem; `--title` substitui o título na atualização.

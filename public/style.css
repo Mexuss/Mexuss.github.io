@@ -37,6 +37,7 @@
 .group-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
 .group-count{flex:0 0 auto;margin-bottom:24px;color:var(--muted);font-size:11px;letter-spacing:1px}
 #chapters:has(.group-heading)>.section-heading>#count{display:none}
+#catalog-status{color:var(--muted);font-size:12px;margin:0 0 20px}
 
 .card .chapter-views{color:var(--accent);border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:12px}
 
