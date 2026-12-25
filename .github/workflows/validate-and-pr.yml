@@ -1,0 +1,52 @@
+name: Validar site e abrir PR
+
+on:
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validar site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar arquivos e catálogo para deploy
+        run: python3 .github/scripts/validate-site.py public
+
+  open-pull-request:
+    name: Abrir ou atualizar PR
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Criar PR para main quando ainda não existir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          existing_pr="$(gh pr list \
+            --repo "$GITHUB_REPOSITORY" \
+            --base main \
+            --head "$HEAD_BRANCH" \
+            --state open \
+            --json url \
+            --jq '.[0].url // empty')"
+
+          if [ -n "$existing_pr" ]; then
+            echo "PR já aberta: $existing_pr"
+          else
+            gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --base main \
+              --head "$HEAD_BRANCH" \
+              --title "Atualização do site: $HEAD_BRANCH" \
+              --body "PR aberta automaticamente após a validação do site. O deploy será feito após o merge em main."
+          fi
