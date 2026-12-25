@@ -4,7 +4,18 @@ const store = { get(key, fallback = null) { try { return localStorage.getItem(ke
 let chapters = [], active, current = 1, observer, restoreScrollFrame, routeVersion = 0;
 let mode = store.get('comic-mode', 'paged');
 if (!['paged', 'scroll'].includes(mode)) mode = 'paged';
-document.body.classList.toggle('dark', store.get('comic-theme') === 'dark');
+let themePreference = store.get('comic-theme');
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(preference = themePreference) {
+  const dark = preference ? preference === 'dark' : systemTheme.matches;
+  document.body.classList.toggle('dark', dark);
+  document.body.classList.toggle('light', preference === 'light');
+  $('theme-color').content = dark ? '#1a1917' : '#F7F3E8';
+}
+applyTheme();
+systemTheme.addEventListener('change', () => {
+  if (!themePreference) applyTheme(null);
+});
 const progressKey = (chapter) => `comic-progress-${chapter.id}`;
 function savedPage(chapter) { return Math.max(1, Math.min(chapter.pages.length, Number(store.get(progressKey(chapter), '1')) || 1)); }
 function pageURL(chapter) { return `#read/${encodeURIComponent(chapter.id)}`; }
@@ -45,8 +56,14 @@ function renderPages() {
   const entries = mode === 'paged' ? [[current - 1, active.pages[current - 1]]] : [...active.pages.entries()];
   for (const [index, page] of entries) {
     const wrap = make('div', '', 'page-wrap'); wrap.id = `page-${index + 1}`; wrap.dataset.page = index + 1;
+    wrap.classList.toggle('page-navigation-enabled', mode === 'paged');
     const img = make('img', '', 'page'); img.alt = `${active.title} — page ${index + 1}`; img.width = page.width; img.height = page.height; img.src = page.src;
     img.loading = Math.abs(index + 1 - current) <= 1 ? 'eager' : 'lazy'; img.decoding = 'async';
+    img.addEventListener('click', (event) => {
+      if (mode !== 'paged') return;
+      const bounds = img.getBoundingClientRect();
+      navigate(event.clientX < bounds.left + bounds.width / 2 ? current - 1 : current + 1);
+    });
     img.addEventListener('error', () => { const message = make('p', 'This page could not be loaded. ', 'page-error'); const retry = make('button', 'Try again'); retry.onclick = () => { message.remove(); img.src = page.src + '?retry=' + Date.now(); }; message.append(retry); wrap.append(message); }, { once: true });
     wrap.append(img); $('pages').append(wrap);
   }
@@ -88,6 +105,13 @@ async function route() {
     return;
   }
   current = savedPage(active); $('chapter-title').textContent = active.title; document.title = `${active.title} · Between Pages`;
+  $('chapter-select').replaceChildren(...chapters.map(chapter => {
+    const label = chapter.label ? `${chapter.label} — ${chapter.title}` : chapter.title;
+    const option = make('option', label);
+    option.value = chapter.id;
+    return option;
+  }));
+  $('chapter-select').value = active.id;
   countOpen(active);
   $('page-select').replaceChildren(...active.pages.map((_, i) => { const o = make('option', i === 0 ? '--' : String(i)); o.value = i + 1; return o; }));
   $('total').textContent = ` of ${active.pages.length - 1}`;
@@ -109,9 +133,19 @@ function setToolbarCollapsed(collapsed) {
 }
 $('toolbar-toggle').onclick = () => setToolbarCollapsed(!$('reader-controls').hidden);
 $('next').onclick = () => navigate(current + 1);
+$('chapter-select').onchange = (event) => {
+  const chapter = chapters.find(item => item.id === event.currentTarget.value);
+  if (chapter) location.hash = pageURL(chapter);
+};
 $('page-select').onchange = (event) => navigate(Number(event.target.value));
 for (const value of ['paged', 'scroll']) $(value).onclick = () => { mode = value; store.set('comic-mode', mode); renderPages(); };
-$('theme').onclick = () => { document.body.classList.toggle('dark'); store.set('comic-theme', document.body.classList.contains('dark') ? 'dark' : 'light'); };
+function toggleTheme() {
+  themePreference = document.body.classList.contains('dark') ? 'light' : 'dark';
+  store.set('comic-theme', themePreference);
+  applyTheme(themePreference);
+}
+$('theme').onclick = toggleTheme;
+$('theme-library').onclick = toggleTheme;
 async function leaveFullscreen() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();

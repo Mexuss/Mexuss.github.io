@@ -2,28 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0d0d0d">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta id="theme-color" name="theme-color" content="#F7F3E8">
+  <link rel="icon" type="image/png" href="images/chibi-dracaena/05_Esnobe_sem_oculos/Dracaena_05_03.png">
   <meta name="description" content="Read the comic page by page or in a continuous scroll.">
   <title>Wish Upon Thunder · Malfoid</title>
-  <link rel="stylesheet" href="style.css"><script type="module" src="app.js?v=fullscreen-navigation-2"></script>
+  <link rel="stylesheet" href="style.css?v=page-tap-nav-6"><script type="module" src="app.js?v=page-tap-nav-6"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead"><a href="#" class="brand">✳ <span data-title>Between Pages</span></a><a href="#" id="library-link">The collection <span>↗</span></a></header>
+  <header class="masthead"><a href="#" class="brand"><img src="images/chibi-dracaena/05_Esnobe_sem_oculos/Dracaena_05_03.png" alt="Brand image" height="60" width="60"> <span data-title>Between Pages</span></a><button id="theme-library" class="theme-toggle" aria-label="Toggle theme">◐ Theme</button><a href="#" id="library-link">The collection <span>↗</span></a></header>
   <section class="social-bar" aria-labelledby="social-title">
-    <div><h2 id="social-title">Follow the story</h2><p>New chapters, updates & behind the scenes.</p></div>
+    <div class="social-intro"><img src="images/chibi-dracaena/02_Magia_e_emocoes/Dracaena_02_01.png" alt="Social image" width="100" height="100"><div><h2 id="social-title">Support & Follow the story</h2><p>New chapters, updates & behind the scenes.</p></div></div>
     <nav id="social-links" aria-label="Social media"></nav>
   </section>
   <main id="main">
     <section id="library">
       <div class="hero"><div class="hero-copy"><p class="eyebrow">ILLUSTRATED STORIES ·</p><h1>Wish Upon Thunder,<br>a <em>Malfoid Story.</em></h1><p id="subtitle">A story to get lost in. A chapter to stay for.</p><a class="primary" href="#chapters">Explore the chapters <span>↓</span></a></div><div class="hero-image"><img src="images/chibi-dracaena/02_Magia_e_emocoes/Dracaena_02_02.png" alt="Hero image"></div></div>
-      <section id="chapters"><div class="section-heading"><div class="disclaimer"><img src="images/chibi-dracaena/05_Esnobe_sem_oculos/Dracaena_05_08.png" alt="Disclaimer image" width="100" height="100"><div class="disclaimer-copy"><p class="eyebrow">DISCLAIMER</p><h2>This is a fan made project based on the original Harry Potter books and Films. I do not own any of the characters and all rights belong to J.K Rowling. The project was inspired by many other Malfoid creators and would not be possible without the use A.I, as this is my first time using these tools and because of the very nature of A.I work, there may be some inconsistencies and errors across chapters, i try my best to correct any and all issues i find but some minor errors might still occur. <br> Hope you can enjoy it even still.</h2></div></div><span id="count"></span></div><div id="cards" class="cards"></div></section>
+      <section id="chapters"><div class="section-heading"><div class="disclaimer"><img src="images/chibi-dracaena/05_Esnobe_sem_oculos/Dracaena_05_08.png" alt="Disclaimer image" width="100" height="100"><div class="disclaimer-copy"><p class="eyebrow">DISCLAIMER</p><p>Wish Upon Thunder is a free, fan-made web comic based on the original Harry Potter books and Films, which re-imagines one of the core characters as a female lead and gives a new perspective to the narrative. I do not own any of the characters and all rights belong to J.K Rowling. This project was inspired by many other Malfoid creators and would not be possible without the use A.I, as this is my first time using these tools and because of the very nature of A.I work, there may be some inconsistencies and errors across chapters, i try my best to correct any and all issues i find but some minor errors might still occur. </p><p> This stuff is all paid for with my personal resources, and they are very limited, new chapters should come at a steady pace but to make sure the quality is up to my minimum standards, currently i can't garantee any number of chapters a month. </p> <p>Hope you enjoy.</p></div></div><span id="count"></span></div><div id="cards" class="cards"></div></section>
       <aside class="note"><span><img src="images/chibi-dracaena/03_Estudos/Dracaena_03_01.png" alt="Note image" width="100" height="100"></span><div><h2>At your own pace.</h2><p>One page at a time or a story without pauses. Choose how to read — your place is saved in this browser.</p></div></aside>
     </section>
     <section id="reader" hidden aria-label="Comic reader">
       <div class="reader-heading"><h1 id="chapter-title"></h1></div>
-      <div class="toolbar" id="reader-toolbar"><div id="reader-controls"><a class="toolbar-back" href="#">&larr; All chapters</a><div class="mode-switch" role="group" aria-label="Reading mode"><button id="paged">▣ Pages</button><button id="scroll">☷ Scroll</button></div><label>Page <select id="page-select" aria-label="Go to page"></select><span id="total"></span></label><button id="theme" aria-label="Toggle theme">◐ Theme</button><button id="fullscreen">⛶ Full screen</button></div><button id="toolbar-toggle" aria-controls="reader-controls" aria-expanded="true" aria-label="Hide reading menu" title="Hide reading menu"><span>Hide menu</span></button></div>
+      <div class="toolbar" id="reader-toolbar"><div id="reader-controls"><a class="toolbar-back" href="#">&larr; All chapters</a><div class="mode-switch" role="group" aria-label="Reading mode"><button id="paged">▣ Pages</button><button id="scroll">☷ Scroll</button></div><label>Chapter <select id="chapter-select" aria-label="Select chapter"></select></label><label>Page <select id="page-select" aria-label="Go to page"></select><span id="total"></span></label><button id="theme" aria-label="Toggle theme">◐ Theme</button><button id="fullscreen">⛶ Full screen</button></div><button id="toolbar-toggle" aria-controls="reader-controls" aria-expanded="true" aria-label="Hide reading menu" title="Hide reading menu"><span>Hide menu</span></button></div>
       <p id="reader-status" role="status"></p><div id="pages"></div>
       <nav class="pagetion" aria-label="Page navigation"><button id="previous">← Previous</button><span id="position" aria-live="polite"></span><button id="next">Next →</button></nav>
       <div id="next-chapter"></div>
