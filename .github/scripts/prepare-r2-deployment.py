@@ -57,10 +57,6 @@ def route_chapter_asset(value: str, description: str) -> str:
     ):
         raise SystemExit(f"{description} has an invalid chapter asset path: {value}")
 
-    source = (public_dir / relative).resolve()
-    if not source.is_relative_to((public_dir / "chapters").resolve()) or not source.is_file():
-        raise SystemExit(f"{description} points to a missing chapter asset: {value}")
-
     key = relative.as_posix()
     result = f"{public_base_url}/{quote(key, safe='/')}"
     if url.query:
