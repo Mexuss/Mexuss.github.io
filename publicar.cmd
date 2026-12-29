@@ -5,5 +5,5 @@ if errorlevel 1 exit /b 1
 python scripts/publish.py %*
 if errorlevel 1 exit /b 1
 echo.
-echo Conversao concluida. Execute visualizar.cmd para abrir o leitor.
+echo Previa local pronta. Execute visualizar.cmd para abrir o leitor.
 pause

@@ -1,6 +1,7 @@
 .deps/
 .vendor/
 .packages/
+/local-preview/
 .pip-tmp/
 .venv/
 __pycache__/
