@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -44,8 +45,39 @@ class PageParser(HTMLParser):
                 self.assets.append(value)
 
 
-for relative in ("index.html", "style.css", "app.js", "library.json", "site.json"):
+for relative in ("index.html", "style.css", "app.js", "library.json", "site.json", "announcements.txt"):
     report_missing(site_root / relative)
+
+announcements_path = site_root / "announcements.txt"
+if announcements_path.is_file():
+    try:
+        for line_number, line in enumerate(announcements_path.read_text(encoding="utf-8").splitlines(), start=1):
+            if not line.startswith("!["):
+                continue
+            image = re.fullmatch(r"!\[([^\]]+)\]\(([^)]+)\)", line)
+            if not image:
+                errors.append(f"announcements.txt, linha {line_number}: formato de imagem inválido")
+                continue
+            alt, source = image.groups()
+            url = urlsplit(source)
+            image_path = Path(unquote(url.path))
+            if (
+                not alt.strip()
+                or url.scheme
+                or url.netloc
+                or not url.path
+                or not image_path.parts
+                or image_path.parts[0] != "images"
+                or url.path.startswith("/")
+                or "\\" in url.path
+                or any(part in {".", ".."} for part in image_path.parts)
+                or image_path.suffix.lower() not in {".avif", ".gif", ".jpeg", ".jpg", ".png", ".webp"}
+            ):
+                errors.append(f"announcements.txt, linha {line_number}: caminho ou texto alternativo inválido")
+                continue
+            check_asset(source, f"announcements.txt, linha {line_number}")
+    except (OSError, UnicodeError) as error:
+        errors.append(f"Não foi possível ler announcements.txt: {error}")
 
 index_path = site_root / "index.html"
 if index_path.is_file():

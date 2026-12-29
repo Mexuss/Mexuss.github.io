@@ -26,7 +26,7 @@ Ao atualizar um capítulo, use o mesmo `--slug prologo`. Cada PDF em `exports/` 
 .\visualizar.cmd
 ```
 
-O comando abre o leitor local no navegador. Mantenha a janela do terminal aberta; encerre o servidor com Ctrl+C. A prévia usa apenas o catálogo e as páginas locais, sem buscar capítulos ou registrar visualizações no serviço publicado.
+O comando abre o leitor local no navegador e sincroniza `public/announcements.txt` com a prévia ao iniciar. Mantenha a janela do terminal aberta; encerre o servidor com Ctrl+C. A prévia usa apenas o catálogo e as páginas locais, sem buscar capítulos ou registrar visualizações no serviço publicado.
 
 ## Publicar no GitHub Pages
 
@@ -59,6 +59,7 @@ As credenciais de escrita do R2 não são necessárias no repositório do site; 
 
 - `site.json`: nome, subtítulo e autoria. `publicar.cmd` copia essa configuração para `local-preview/site.json` na prévia.
 - `public/site.json`: `catalogUrl` aponta para o `library.json` público do R2. O leitor consulta esse catálogo ao abrir e novamente a cada minuto; no CORS do bucket R2, permita `GET` e `HEAD` da origem `https://mexuss.github.io`. Se o catálogo remoto estiver indisponível, o site mantém o último catálogo disponível e mostra um aviso.
+- `public/announcements.txt`: anúncios da seção “Announcements”. Comece cada anúncio com `# Título`; opcionalmente, logo abaixo, adicione uma imagem local com `![Texto alternativo](images/caminho/imagem.jpg)`. Coloque a imagem em `public/images/`. Escreva os parágrafos abaixo, separados por uma linha em branco, e repita `# Título` para adicionar outro anúncio. As imagens dos anúncios que as tiverem alternam entre direita e esquerda; os anúncios aparecem na ordem do arquivo.
 - `public/index.html`: apresentação e textos da página inicial.
 - `public/style.css`: cores, tipografia e layout. As fontes do Google são opcionais; há fontes locais de fallback.
 - `public/library.json`: catálogo local de fallback. O catálogo ativo de novos capítulos é publicado no R2 pelo repositório privado `comic-storage`.

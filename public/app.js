@@ -21,6 +21,81 @@ const progressKey = (chapter) => `comic-progress-${chapter.id}`;
 function savedPage(chapter) { return Math.max(1, Math.min(chapter.pages.length, Number(store.get(progressKey(chapter), '1')) || 1)); }
 function pageURL(chapter) { return `#read/${encodeURIComponent(chapter.id)}`; }
 function make(tag, text, cls) { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; return el; }
+function validAnnouncementImage(source) {
+  if (!source.startsWith('images/') || source.includes('\\')
+    || source.split('/').some(part => part === '.' || part === '..')) return false;
+  try {
+    const base = new URL('.', location.href);
+    const imageDirectory = new URL('images/', base);
+    const url = new URL(source, base);
+    return url.origin === location.origin && url.pathname.startsWith(imageDirectory.pathname)
+      && /\.(?:avif|gif|jpe?g|png|webp)$/i.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+async function loadAnnouncements() {
+  const content = $('announcement-copy');
+  try {
+    const response = await fetch('announcements.txt', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`Announcement request failed with HTTP ${response.status}.`);
+    const text = await response.text();
+    const announcements = [];
+    let announcement, paragraph = [];
+    const finishParagraph = () => {
+      if (announcement && paragraph.length) announcement.paragraphs.push(paragraph.join(' '));
+      paragraph = [];
+    };
+    for (const line of text.split(/\r?\n/)) {
+      const heading = line.match(/^#\s+(.+?)\s*$/);
+      const image = line.match(/^!\[([^\]]+)\]\(([^)]+)\)$/);
+      if (heading) {
+        finishParagraph();
+        if (announcement) announcements.push(announcement);
+        announcement = { title: heading[1].trim(), paragraphs: [], image: null };
+      } else if (image) {
+        if (!announcement) throw new Error('Each announcement must start with a "# Title" line.');
+        finishParagraph();
+        if (announcement.image) throw new Error(`Announcement "${announcement.title}" has more than one image.`);
+        const alt = image[1].trim();
+        const src = image[2].trim();
+        if (!alt || !validAnnouncementImage(src)) {
+          throw new Error(`Announcement "${announcement.title}" has an invalid image. Use a local image path and alt text.`);
+        }
+        announcement.image = { alt, src };
+      } else if (line.trim()) {
+        if (!announcement) throw new Error('Each announcement must start with a "# Title" line.');
+        paragraph.push(line.trim());
+      } else {
+        finishParagraph();
+      }
+    }
+    finishParagraph();
+    if (announcement) announcements.push(announcement);
+    let imageIndex = 0;
+    content.replaceChildren(...announcements.map(({ title, paragraphs, image }) => {
+      const item = make('article', '', 'announcement-item');
+      const body = make('div', '', 'announcement-content');
+      body.append(make('h3', title), ...paragraphs.map(paragraphText => make('p', paragraphText)));
+      if (image) {
+        const img = make('img');
+        img.src = image.src;
+        img.alt = image.alt;
+        img.loading = 'lazy';
+        img.className = 'announcement-image';
+        item.classList.add(imageIndex++ % 2 === 0 ? 'announcement-image-right' : 'announcement-image-left');
+        item.append(img, body);
+      } else {
+        item.append(body);
+      }
+      return item;
+    }));
+  } catch (error) {
+    content.replaceChildren(make('p', 'Announcements could not be loaded.'));
+    console.error('Could not load announcements:', error);
+  }
+}
+void loadAnnouncements();
 function renderLibrary() {
   $('cards').replaceChildren();
   $('count').textContent = `${String(chapters.length).padStart(2, '0')} CHAPTER${chapters.length === 1 ? '' : 'S'}`;
