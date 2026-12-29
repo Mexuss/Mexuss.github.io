@@ -62,7 +62,7 @@ body:has(#reader:not([hidden])) .masthead .theme-toggle{display:none}
 #social-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;width:100%;margin-top:16px}
 @media(max-width:650px){.social-bar{grid-template-columns:1fr;width:calc(100% - 24px);gap:10px;padding:18px 14px}.social-image{width:120px;height:120px;justify-self:center}.social-content{width:100%}}
 
-.hero{grid-template-columns:minmax(0,1fr)}
+@media(min-width:651px){.hero{grid-template-columns:minmax(0,1fr) minmax(220px,.8fr)}}
 .hero-copy{max-width:820px}
 .social-bar{grid-template-columns:minmax(0,1fr)}
 .social-content{grid-column:1}
