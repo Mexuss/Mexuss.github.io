@@ -67,3 +67,5 @@ body:has(#reader:not([hidden])) .masthead .theme-toggle{display:none}
 .social-bar{grid-template-columns:minmax(0,1fr)}
 .social-content{grid-column:1}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.cover img{object-fit:contain;object-position:center}
+.card:hover img{transform:none}

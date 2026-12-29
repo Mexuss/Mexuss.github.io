@@ -10,7 +10,21 @@ import tempfile
 import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
+PUBLIC = ROOT / 'public'
+PREVIEW = ROOT / 'local-preview'
 sys.path.insert(0, str(ROOT / '.packages'))
+
+
+def sync_public_assets():
+    PREVIEW.mkdir(exist_ok=True)
+    for source in PUBLIC.iterdir():
+        if source.name in {'chapters', 'library.json'}:
+            continue
+        destination = PREVIEW / source.name
+        if source.is_dir():
+            shutil.copytree(source, destination, dirs_exist_ok=True)
+        else:
+            shutil.copy2(source, destination)
 
 
 def slugify(value):
@@ -35,7 +49,8 @@ def main():
         parser.error('--title e --slug exigem um único PDF.')
     if not 400 <= args.width <= 3000:
         parser.error('--width deve estar entre 400 e 3000.')
-    manifest = ROOT / 'public' / 'library.json'
+    sync_public_assets()
+    manifest = PREVIEW / 'library.json'
     chapters = json.loads(manifest.read_text(encoding='utf-8')) if manifest.exists() else []
     published = []
     seen = set()
@@ -68,7 +83,7 @@ def main():
             chapter['pages'] = [dict(page, src=page['src'].split('?')[0] + f'?v={version}') for page in chapter['pages']]
             published.append(chapter)
             continue
-        destination = ROOT / 'public' / 'chapters' / slug
+        destination = PREVIEW / 'chapters' / slug
         import pymupdf
         if not hasattr(pymupdf, 'open'):
             raise SystemExit('Execute: python -m pip install --target .packages --upgrade -r requirements.txt')
@@ -109,8 +124,11 @@ def main():
             chapters = [c for c in chapters if c['id'] != chapter['id']]
             chapters.append(chapter)
     manifest.write_text(json.dumps(chapters, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    shutil.copyfile(ROOT / 'site.json', ROOT / 'public' / 'site.json')
-    print('Pronto! Para visualizar: python -m http.server 8000 --directory public')
+    site = json.loads((ROOT / 'site.json').read_text(encoding='utf-8'))
+    site['localPreview'] = True
+    site['goatcounterCode'] = ''
+    (PREVIEW / 'site.json').write_text(json.dumps(site, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print('Prévia local pronta. Execute visualizar.cmd para abrir o leitor.')
 
 
 if __name__ == '__main__':

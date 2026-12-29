@@ -5,13 +5,13 @@ from pathlib import Path
 import threading
 import webbrowser
 
-PUBLIC = Path(__file__).resolve().parents[1] / 'public'
+PREVIEW = Path(__file__).resolve().parents[1] / 'local-preview'
 
 
 def main():
-    if not (PUBLIC / 'index.html').is_file():
-        raise SystemExit(f'Página inicial não encontrada: {PUBLIC / "index.html"}')
-    handler = partial(SimpleHTTPRequestHandler, directory=str(PUBLIC))
+    if not (PREVIEW / 'index.html').is_file():
+        raise SystemExit(f'Prévia não encontrada: execute publicar.cmd primeiro ({PREVIEW}).')
+    handler = partial(SimpleHTTPRequestHandler, directory=str(PREVIEW))
     # Let the OS choose a free port, avoiding another server on port 8000.
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
         url = f'http://127.0.0.1:{server.server_port}/'

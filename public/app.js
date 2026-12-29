@@ -251,12 +251,13 @@ try {
   bundledChapters = await libraryResponse.json();
   chapters = bundledChapters;
   const site = await siteResponse.json();
+  const localPreview = site.localPreview === true;
   const catalogLocation = new URL(site.catalogUrl);
   if (catalogLocation.protocol !== 'https:' || catalogLocation.username || catalogLocation.password) {
     throw new Error('site.json catalogUrl must be a public HTTPS URL.');
   }
   catalogUrl = catalogLocation.href;
-  configureCounts(site.goatcounterCode);
+  configureCounts(localPreview ? '' : site.goatcounterCode);
   document.querySelectorAll('[data-title]').forEach(el => el.textContent = site.title);
   $('subtitle').textContent = site.subtitle; $('author').textContent = site.author;
   for (const social of site.socials || []) {
@@ -269,11 +270,13 @@ try {
     $('social-links').append(link);
   }
   route();
-  await refreshR2Catalog();
-  window.setInterval(() => {
-    if (!document.hidden) void refreshR2Catalog();
-  }, CATALOG_REFRESH_INTERVAL);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) void refreshR2Catalog();
-  });
+  if (!localPreview) {
+    await refreshR2Catalog();
+    window.setInterval(() => {
+      if (!document.hidden) void refreshR2Catalog();
+    }, CATALOG_REFRESH_INTERVAL);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) void refreshR2Catalog();
+    });
+  }
 } catch (error) { $('cards').textContent = 'The collection could not be loaded. Reload the page and check that the complete site has been published.'; console.error(error); }
